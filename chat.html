@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Support bot</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f1f5f4; color: #172925; font: 1rem/1.55 system-ui, sans-serif; }
+    main { max-width: 42rem; margin: clamp(1rem, 8vh, 5rem) auto; padding: clamp(1rem, 4vw, 2.5rem); background: white; border: 1px solid #cddbd6; border-radius: 1rem; }
+    h1, h2 { line-height: 1.2; margin-top: 0; }
+    label { display: block; font-weight: 650; margin: 1rem 0 .35rem; }
+    textarea, input { width: 100%; font: inherit; padding: .75rem; border: 1px solid #819790; border-radius: .5rem; }
+    textarea { resize: vertical; }
+    button { background: #12624e; color: white; font: inherit; font-weight: 650; margin-top: 1rem; padding: .65rem 1.1rem; border: 0; border-radius: .5rem; cursor: pointer; }
+    button:disabled { opacity: .65; cursor: wait; }
+    a { color: #12624e; }
+    section { margin-top: 1.5rem; padding: 1rem; background: #f1f5f4; border-radius: .5rem; }
+    #answer { white-space: pre-wrap; overflow-wrap: anywhere; }
+    #status { min-height: 1.55em; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Support bot</h1>
+    <form id="chat">
+      <label for="question">Your question</label>
+      <textarea id="question" maxlength="2000" rows="4" placeholder="How do I reset my password?" required></textarea>
+      <div id="credentials" hidden>
+        <label for="key">API key</label>
+        <input id="key" type="password">
+      </div>
+      <button type="submit">Ask support</button>
+    </form>
+    <p id="status" role="status"></p>
+    <section id="response" aria-labelledby="response-title" hidden>
+      <h2 id="response-title">Response</h2>
+      <p id="answer"></p>
+      <div id="references" hidden>
+        <h3>Sources</h3>
+        <ul id="sources"></ul>
+      </div>
+    </section>
+    <a href="./docs">API documentation</a>
+  </main>
+  <script>
+    const form = document.querySelector('#chat');
+    const question = document.querySelector('#question');
+    const button = form.querySelector('button');
+    const status = document.querySelector('#status');
+    const response = document.querySelector('#response');
+    const answer = document.querySelector('#answer');
+    const references = document.querySelector('#references');
+    const sources = document.querySelector('#sources');
+    const credentials = document.querySelector('#credentials');
+    const key = document.querySelector('#key');
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const text = question.value.trim();
+      response.hidden = true;
+      if (!text) {
+        status.textContent = 'Enter a question.';
+        question.focus();
+        return;
+      }
+
+      button.disabled = true;
+      status.textContent = 'Waiting for a response…';
+      try {
+        const headers = { 'Content-Type': 'application/json' };
+        if (key.value) headers['X-API-Key'] = key.value;
+        const result = await fetch('./chat', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ question: text, history: [] }),
+        });
+        if (result.status === 401) {
+          credentials.hidden = false;
+          key.focus();
+          throw new Error('Enter a valid API key and try again.');
+        }
+        if (!result.ok) throw new Error('The server could not process your question. Try again.');
+        const data = await result.json();
+        answer.textContent = data.answer;
+        const items = (data.sources || []).map((source) => {
+          const item = document.createElement('li');
+          item.textContent = [ '[' + source.n + '] ' + source.source, source.heading ].filter(Boolean).join(' · ');
+          return item;
+        });
+        sources.replaceChildren(...items);
+        references.hidden = items.length === 0;
+        response.hidden = false;
+        status.textContent = '';
+      } catch (error) {
+        status.textContent = error instanceof TypeError
+          ? 'Could not reach the support server. Check that it is running and try again.'
+          : error.message;
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

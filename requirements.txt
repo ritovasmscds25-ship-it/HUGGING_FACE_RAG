@@ -1,0 +1,10 @@
+transformers>=4.45,<5
+torch>=2.2
+accelerate>=0.26
+fastapi>=0.110
+uvicorn[standard]>=0.29
+pydantic>=2.5
+sentence-transformers>=3.0
+faiss-cpu>=1.8
+rank-bm25>=0.2.2
+numpy>=1.26

@@ -1,0 +1,57 @@
+[
+  {
+    "source": "example-password-reset.md",
+    "heading": "Request a password reset link",
+    "patterns": [
+      "(?:how (?:do|can|should) i |i (?:want|need) to |can i |where (?:do|can) i )?(?:reset (?:my|the) password|request (?:a |another |a new )?(?:password )?reset link)(?: from the (?:login|sign-in) page)?",
+      "(?:i )?(?:forgot|can't remember|cannot remember) my password(?:[,.] (?:what (?:now|do i do)|how do i reset it|where do i start|help))?",
+      "(?:where|how) (?:do|can) i (?:find|use) the forgot password (?:link|option)",
+      "is there a forgot password option on the (?:login|sign-in) (?:page|screen)",
+      "what should i click if i forgot my password",
+      "where (?:do|can) i enter my email to request a reset",
+      "(?:does the reset link go to|do i use) my account email(?: to reset my password)?",
+      "please explain the password recovery steps"
+    ]
+  },
+  {
+    "source": "example-password-reset.md",
+    "heading": "Find a missing reset email",
+    "patterns": [
+      "(?:i )?(?:never (?:got|received)|didn'?t (?:get|receive)|don'?t see|can'?t find|cannot find) (?:the |my )?(?:(?:password )?(?:reset|recovery) (?:e-?mail|mail|link))(?:[,.] (?:any ideas|what (?:now|should i do)|where (?:else )?should i look|pls help))?",
+      "(?:the |my )?(?:(?:password )?(?:reset|recovery) (?:e-?mail|mail)|e-?mail with my reset link) (?:is missing|seems missing|isn'?t in my inbox|is not showing up|never (?:arrived|showed up)(?: in my inbox)?)(?:[,.] what (?:now|should i do))?",
+      "do password reset emails sometimes land in spam",
+      "where should i (?:look|check) for (?:a|the|my) (?:missing )?(?:password )?reset e-?mail",
+      "i have (?:work and personal|multiple|two) inboxes[.] which one gets the reset e-?mail"
+    ]
+  },
+  {
+    "source": "example-password-reset.md",
+    "heading": "Replace an expired link",
+    "patterns": [
+      "(?:how long (?:is|does)|what is the expiry time for|is there a time limit on) (?:a|the|my) (?:password )?(?:reset|recovery)(?: e-?mail)? link(?: (?:last|valid|good for))?",
+      "does (?:a|the|my) (?:password )?(?:reset|recovery) link last all day",
+      "how quickly must i use the reset link",
+      "is the link still good after (?:[0-9]+ minutes?|half an hour)",
+      "(?:the |my )?(?:password )?(?:reset|recovery) (?:link|url) (?:is )?(?:expired|older than [0-9]+ minutes?|has expired|stopped working)(?:[,.] (?:what (?:now|should i do)|how do i start over|can i (?:request|generate) a new one))?",
+      "the password reset page says the link expired(?:[.] how do i start over)?",
+      "can i request another link if the old one expired",
+      "i waited too long and the reset link stopped working"
+    ]
+  },
+  {
+    "source": "example-password-reset.md",
+    "heading": "Sign in after resetting",
+    "patterns": [
+      "(?:my browser|chrome|firefox|safari|edge) (?:keeps (?:entering|putting|filling in|using)|still (?:enters|uses|fills in)) (?:the |my )?(?:old|previous) password(?: in)?(?: even though i changed it| after (?:i reset it|resetting))?(?:[,.] what should i do)?",
+      "how do i sign in after resetting my password"
+    ]
+  },
+  {
+    "source": "example-password-reset.md",
+    "heading": "Handle an unexpected reset email",
+    "patterns": [
+      "i (?:got|received) a (?:password )?reset e-?mail (?:out of nowhere|i (?:did not|didn't) request)(?:[.] should i open the link)?",
+      "can i (?:share|forward) (?:the|my) (?:password )?reset link(?: (?:with|to) (?:someone|my coworker) so they can help)?"
+    ]
+  }
+]

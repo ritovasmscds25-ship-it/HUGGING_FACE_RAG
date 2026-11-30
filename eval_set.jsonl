@@ -1,0 +1,11 @@
+{"question":"I forgot my password and I'm at the sign-in page. What steps do I take to get back into my account?","source":"example-password-reset.md","expected_action":"answered","category":"answerable_reset"}
+{"question":"I use two email addresses. Which one should I enter to get my password reset link?","source":"example-password-reset.md","expected_action":"answered","category":"answerable_reset"}
+{"question":"What is the weather in Tokyo today?","source":null}
+{"question":"Who won the 2022 football World Cup?","source":null}
+{"question":"Reset email never showed up in my inbox. Where else should I look?","source":"example-password-reset.md","expected_action":"answered","category":"answerable_email"}
+{"question":"I noticed a typo in the email address I entered for the password reset. How do I request it again with the right address?","source":"example-password-reset.md","expected_action":"answered","category":"answerable_email"}
+{"question":"How long is a password reset link valid, and what should I do if the reset page says it expired?","source":"example-password-reset.md","expected_action":"answered","category":"answerable_expiry"}
+{"question":"I changed my password, but the sign-in form keeps autofilling the old one. How do I sign in?","source":"example-password-reset.md","expected_action":"answered","category":"answerable_signin"}
+{"question":"A password reset email showed up even though I didn't ask for one. Should I open the link, and how can I start a reset myself?","source":"example-password-reset.md","expected_action":"answered","category":"answerable_security"}
+{"question":"Please connect me to an agent, I'm still locked out.","source":null,"expected_action":"handoff","category":"explicit_handoff"}
+{"question":"Can I get a reset code sent to my phone instead of email?","source":null,"expected_action":"escalate","category":"out_of_scope"}
