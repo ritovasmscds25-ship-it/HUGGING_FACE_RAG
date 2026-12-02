@@ -3,53 +3,75 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Support bot</title>
+  <title>Support Desk</title>
   <style>
     * { box-sizing: border-box; }
-    body { margin: 0; background: #f1f5f4; color: #172925; font: 1rem/1.55 system-ui, sans-serif; }
-    main { max-width: 42rem; margin: clamp(1rem, 8vh, 5rem) auto; padding: clamp(1rem, 4vw, 2.5rem); background: white; border: 1px solid #cddbd6; border-radius: 1rem; }
-    h1, h2 { line-height: 1.2; margin-top: 0; }
+    body { margin: 0; background: #eef3f8; color: #17263a; font: 1rem/1.55 system-ui, sans-serif; }
+    header { background: #14263d; color: white; }
+    nav { max-width: 52rem; margin: auto; padding: 1rem clamp(1rem, 4vw, 2rem); display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+    nav strong { font-size: 1.125rem; }
+    nav a { color: #d9e8ff; font-size: .875rem; }
+    main { max-width: 52rem; margin: clamp(1.25rem, 5vh, 3rem) auto; padding: 0 clamp(1rem, 4vw, 2rem); }
+    h1, h2, h3 { line-height: 1.2; margin-top: 0; }
+    h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); letter-spacing: -.04em; margin-bottom: .6rem; }
+    h2 { font-size: 1.35rem; }
+    h3 { font-size: .95rem; }
+    .intro { margin: 0 0 1.5rem; color: #465a72; }
+    form, section { padding: clamp(1rem, 4vw, 1.6rem); background: white; border: 1px solid #cbd8e6; border-radius: 1rem; }
     label { display: block; font-weight: 650; margin: 1rem 0 .35rem; }
-    textarea, input { width: 100%; font: inherit; padding: .75rem; border: 1px solid #819790; border-radius: .5rem; }
-    textarea { resize: vertical; }
-    button { background: #12624e; color: white; font: inherit; font-weight: 650; margin-top: 1rem; padding: .65rem 1.1rem; border: 0; border-radius: .5rem; cursor: pointer; }
+    form > label { margin-top: 0; }
+    textarea, input { width: 100%; font: inherit; padding: .75rem; border: 1px solid #8194ab; border-radius: .5rem; color: inherit; }
+    textarea { resize: vertical; display: block; }
+    .actions { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: 1rem; }
+    button { background: #1953ad; color: white; font: inherit; font-weight: 650; padding: .65rem 1.1rem; border: 0; border-radius: .5rem; cursor: pointer; }
+    button.secondary { background: #eaf1fc; color: #164785; }
     button:disabled { opacity: .65; cursor: wait; }
-    a { color: #12624e; }
-    section { margin-top: 1.5rem; padding: 1rem; background: #f1f5f4; border-radius: .5rem; }
+    :focus-visible { outline: 3px solid #3778c9; outline-offset: 3px; }
+    section { margin-top: 1rem; border-top: 4px solid #1953ad; }
+    #asked { color: #465a72; overflow-wrap: anywhere; }
     #answer { white-space: pre-wrap; overflow-wrap: anywhere; }
-    #status { min-height: 1.55em; }
+    #references { border-top: 1px solid #cbd8e6; padding-top: 1rem; }
+    #sources { padding-left: 1.3rem; margin-bottom: 0; overflow-wrap: anywhere; }
+    #status:empty { margin: 0; }
   </style>
 </head>
 <body>
+  <header><nav aria-label="Main"><strong>Support Desk</strong><a href="./docs">API documentation</a></nav></header>
   <main>
-    <h1>Support bot</h1>
+    <h1>Ask the support assistant</h1>
+    <p class="intro">Get an answer based on the support knowledge base.</p>
     <form id="chat">
       <label for="question">Your question</label>
-      <textarea id="question" maxlength="2000" rows="4" placeholder="How do I reset my password?" required></textarea>
+      <textarea id="question" maxlength="2000" rows="3" placeholder="Type a support question" required></textarea>
       <div id="credentials" hidden>
         <label for="key">API key</label>
         <input id="key" type="password">
       </div>
-      <button type="submit">Ask support</button>
+      <div class="actions">
+        <button type="submit">Ask support</button>
+        <button class="secondary" id="example" type="button">Try a password reset question</button>
+      </div>
     </form>
     <p id="status" role="status"></p>
-    <section id="response" aria-labelledby="response-title" hidden>
+    <section id="response" aria-labelledby="response-title" aria-live="polite" hidden>
       <h2 id="response-title">Response</h2>
+      <p id="asked"></p>
       <p id="answer"></p>
       <div id="references" hidden>
         <h3>Sources</h3>
         <ul id="sources"></ul>
       </div>
     </section>
-    <a href="./docs">API documentation</a>
   </main>
   <script>
     const form = document.querySelector('#chat');
     const question = document.querySelector('#question');
-    const button = form.querySelector('button');
+    const button = form.querySelector('[type="submit"]');
+    const example = document.querySelector('#example');
     const status = document.querySelector('#status');
     const response = document.querySelector('#response');
     const answer = document.querySelector('#answer');
+    const asked = document.querySelector('#asked');
     const references = document.querySelector('#references');
     const sources = document.querySelector('#sources');
     const credentials = document.querySelector('#credentials');
@@ -66,6 +88,7 @@
       }
 
       button.disabled = true;
+      example.disabled = true;
       status.textContent = 'Waiting for a response…';
       try {
         const headers = { 'Content-Type': 'application/json' };
@@ -82,6 +105,7 @@
         }
         if (!result.ok) throw new Error('The server could not process your question. Try again.');
         const data = await result.json();
+        asked.textContent = text;
         answer.textContent = data.answer;
         const items = (data.sources || []).map((source) => {
           const item = document.createElement('li');
@@ -98,8 +122,16 @@
           : error.message;
       } finally {
         button.disabled = false;
+        example.disabled = false;
       }
     });
+
+    example.addEventListener('click', () => {
+      question.value = 'How do I reset my password?';
+      form.requestSubmit();
+    });
+
+    if (new URLSearchParams(location.search).get('demo') === '1') example.click();
   </script>
 </body>
 </html>
